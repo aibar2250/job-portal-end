@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Job Portal — Single Page UI</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:rgba(255,255,255,.06);
+      --panel2:rgba(255,255,255,.09);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.65);
+      --border:rgba(255,255,255,.10);
+      --accent:#7c5cff;
+      --ok:#22c55e;
+      --danger:#ef4444;
+      --shadow:0 16px 40px rgba(0,0,0,.35);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    [data-theme="light"]{
+      --bg:#f6f7fb;
+      --panel:rgba(255,255,255,.9);
+      --panel2:rgba(255,255,255,1);
+      --text:rgba(15,23,42,.92);
+      --muted:rgba(15,23,42,.60);
+      --border:rgba(15,23,42,.10);
+      --shadow:0 16px 40px rgba(15,23,42,.12);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:
+              radial-gradient(1200px 500px at 15% 10%, rgba(124,92,255,.22), transparent 55%),
+              radial-gradient(900px 500px at 85% 0%, rgba(34,197,94,.18), transparent 50%),
+              var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .container{ max-width:1100px; margin:0 auto; padding:26px 18px 42px; }
+
+    .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,92,255,1), rgba(34,197,94,1));
+      box-shadow: var(--shadow);
+    }
+    h1{ font-size:18px; margin:0; letter-spacing:.2px; }
+    .subtitle{ margin:2px 0 0; color:var(--muted); font-size:13px; }
+
+    .actions{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .chip{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--border);
+      color:var(--text);
+      background: rgba(255,255,255,.04);
+      padding:10px 12px;
+      border-radius:12px;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+    }
+    .btn:hover{ background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      border-color: rgba(124,92,255,.45);
+      background: linear-gradient(135deg, rgba(124,92,255,.28), rgba(124,92,255,.12));
+    }
+    .btn.danger{
+      border-color: rgba(239,68,68,.45);
+      background: linear-gradient(135deg, rgba(239,68,68,.22), rgba(255,255,255,.02));
+    }
+    .btn.small{ padding: 7px 10px; border-radius: 10px; font-size: 12.5px; }
+
+    .tabs{ display:flex; gap:10px; margin:18px 0 14px; flex-wrap:wrap; }
+    .tab{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+    }
+    .tab.active{
+      border-color: rgba(124,92,255,.55);
+      background: linear-gradient(135deg, rgba(124,92,255,.30), rgba(255,255,255,.02));
+    }
+
+    .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap:14px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .panel{
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panelHeader{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .panelTitle{ margin:0; font-size:15px; letter-spacing:.2px; }
+    .panelHint{ margin:4px 0 0; color:var(--muted); font-size:12.5px; line-height:1.35; }
+    .panelBody{ padding:14px; }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+    .field{ display:flex; flex-direction:column; gap:6px; min-width:180px; flex:1; }
+    .label{ font-size:12px; color:var(--muted); }
+    .input, .select{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.16);
+      color: var(--text);
+      outline:none;
+    }
+    [data-theme="light"] .input,
+    [data-theme="light"] .select{ background: rgba(15,23,42,.03); }
+    .input:focus, .select:focus{
+      border-color: rgba(124,92,255,.55);
+      box-shadow: 0 0 0 3px rgba(124,92,255,.18);
+    }
+
+    .divider{ height:1px; background: var(--border); margin: 14px 0; }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      overflow:hidden;
+    }
+    th, td{
+      text-align:left;
+      padding:10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    th{
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .3px;
+      text-transform: uppercase;
+      background: rgba(255,255,255,.04);
+    }
+    tr:hover td{ background: rgba(124,92,255,.06); }
+
+    .code{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(0,0,0,.20);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 12px;
+      overflow:auto;
+      white-space: nowrap;
+    }
+    [data-theme="light"] .code{ background: rgba(15,23,42,.03); }
+
+    /* Toast */
+    .toastWrap{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      z-index: 50;
+      max-width: 420px;
+    }
+    .toast{
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      animation: pop .14s ease;
+    }
+    @keyframes pop { from{ transform: translateY(6px); opacity:.7; } to{ transform: translateY(0); opacity:1; } }
+    .toast .tTitle{ font-size: 13px; margin: 0 0 2px; }
+    .toast .tBody{ font-size: 12.5px; margin: 0; color: var(--muted); }
+    .toast .tIcon{
+      width: 10px;height:10px;border-radius:50%;
+      margin-top: 4px;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.18);
+    }
+    .toast.err .tIcon{
+      background: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239,68,68,.18);
+    }
+
+    /* Modal */
+    .modalBackdrop{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal{
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modalHeader{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .modalTitle{ margin:0; font-size: 15px; }
+    .modalBody{ padding: 14px; }
+    .modalFooter{
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display:flex;
+      justify-content:flex-end;
+      gap: 10px;
+    }
+
+    .hidden{ display:none; }
+  </style>
+</head>
+
+<body data-theme="dark">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>Job Portal — Single Page Interface</h1>
+        <p class="subtitle">
+          Demonstrates REST API + Database + JSON (CRUD + Modal UI)
+        </p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="chip">API: <span style="color:var(--text)">/api</span></div>
+      <button class="btn" id="btnTheme">Toggle theme</button>
+      <button class="btn primary" id="btnHealth">Quick test</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabJobs">Jobs</button>
+    <button class="tab" id="tabFreelancers">Freelancers</button>
+  </div>
+
+  <!-- JOBS -->
+  <section id="jobsSection" class="grid">
+    <div class="panel">
+      <div class="panelHeader">
+        <div>
+          <h2 class="panelTitle">Browse Jobs</h2>
+          <p class="panelHint">GET → loads from DB. Edit/Delete work via PUT/DELETE.</p>
+        </div>
+        <span class="chip">GET <span style="color:var(--text)">/api/jobs</span></span>
+      </div>
+      <div class="panelBody">
+        <div class="row">
+          <div class="field">
+            <div class="label">Search (q)</div>
+            <input class="input" id="jobQ" placeholder="e.g. web" />
+          </div>
+          <div class="field">
+            <div class="label">Min budget</div>
+            <input class="input" id="jobMinBudget" type="number" step="1" placeholder="e.g. 300" />
+          </div>
+          <div class="field">
+            <div class="label">Sort</div>
+            <select class="select" id="jobSort">
+              <option value="">none</option>
+              <option value="budgetAsc">budgetAsc</option>
+              <option value="budgetDesc">budgetDesc</option>
+            </select>
+          </div>
+          <div style="flex:0 0 auto">
+            <button class="btn primary" id="btnLoadJobs">Load</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <table>
+          <thead>
+          <tr><th>ID</th><th>Title</th><th>Budget</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="jobsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panelHeader">
+        <div>
+          <h2 class="panelTitle">Add Job</h2>
+          <p class="panelHint">POST → saves to DB and returns saved JSON.</p>
+        </div>
+        <span class="chip">POST <span style="color:var(--text)">/api/jobs</span></span>
+      </div>
+      <div class="panelBody">
+        <div class="row">
+          <div class="field">
+            <div class="label">Title</div>
+            <input class="input" id="jobTitle" placeholder="New Project" />
+          </div>
+          <div class="field">
+            <div class="label">Budget</div>
+            <input class="input" id="jobBudget" type="number" step="1" placeholder="999" />
+          </div>
+          <div style="flex:0 0 auto">
+            <button class="btn primary" id="btnAddJob">Create</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="label">Request body example</div>
+        <div class="code">{"title":"New Project","budget":999}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FREELANCERS -->
+  <section id="freelancersSection" class="grid hidden">
+    <div class="panel">
+      <div class="panelHeader">
+        <div>
+          <h2 class="panelTitle">Browse Freelancers</h2>
+          <p class="panelHint">GET → list. Edit/Delete via PUT/DELETE.</p>
+        </div>
+        <span class="chip">GET <span style="color:var(--text)">/api/freelancers</span></span>
+      </div>
+      <div class="panelBody">
+        <div class="row">
+          <div class="field">
+            <div class="label">Search name (q)</div>
+            <input class="input" id="frQ" placeholder="e.g. aidar" />
+          </div>
+          <div class="field">
+            <div class="label">Skill filter</div>
+            <input class="input" id="frSkill" placeholder="e.g. java" />
+          </div>
+          <div class="field">
+            <div class="label">Sort</div>
+            <select class="select" id="frSort">
+              <option value="">none</option>
+              <option value="rateAsc">rateAsc</option>
+              <option value="rateDesc">rateDesc</option>
+            </select>
+          </div>
+          <div style="flex:0 0 auto">
+            <button class="btn primary" id="btnLoadFreelancers">Load</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <table>
+          <thead>
+          <tr><th>ID</th><th>Full name</th><th>Email</th><th>Skill</th><th>Rate</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="freelancersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panelHeader">
+        <div>
+          <h2 class="panelTitle">Add Freelancer</h2>
+          <p class="panelHint">POST → email must be unique.</p>
+        </div>
+        <span class="chip">POST <span style="color:var(--text)">/api/freelancers</span></span>
+      </div>
+      <div class="panelBody">
+        <div class="row">
+          <div class="field">
+            <div class="label">Full name</div>
+            <input class="input" id="frName" placeholder="Test User" />
+          </div>
+          <div class="field">
+            <div class="label">Email (unique)</div>
+            <input class="input" id="frEmail" placeholder="test@mail.com" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="field">
+            <div class="label">Skill</div>
+            <input class="input" id="frSkillNew" placeholder="Java" />
+          </div>
+          <div class="field">
+            <div class="label">Hourly rate</div>
+            <input class="input" id="frRate" type="number" step="1" placeholder="20" />
+          </div>
+          <div style="flex:0 0 auto">
+            <button class="btn primary" id="btnAddFreelancer">Create</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="label">Request body example</div>
+        <div class="code">{"fullName":"Test User","email":"test@mail.com","skill":"Java","hourlyRate":20}</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal -->
+<div id="modalBackdrop" class="modalBackdrop hidden" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modalHeader">
+      <div>
+        <h3 class="modalTitle" id="modalTitle">Edit</h3>
+        <div class="label" id="modalHint">Update record using PUT request</div>
+      </div>
+      <button class="btn small" id="modalClose">Close</button>
+    </div>
+    <div class="modalBody" id="modalBody"></div>
+    <div class="modalFooter">
+      <button class="btn" id="modalCancel">Cancel</button>
+      <button class="btn primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toastWrap" id="toastWrap"></div>
+
+<script>
+  const el = (id) => document.getElementById(id);
+
+  // --- Toast ---
+  function toast(title, body, isError=false){
+    const wrap = el("toastWrap");
+    const t = document.createElement("div");
+    t.className = "toast" + (isError ? " err" : "");
+    t.innerHTML = `
+      <div class="tIcon"></div>
+      <div>
+        <p class="tTitle">${escapeHtml(title)}</p>
+        <p class="tBody">${escapeHtml(body)}</p>
+      </div>
+    `;
+    wrap.appendChild(t);
+    setTimeout(() => { t.style.opacity = "0"; t.style.transform = "translateY(6px)"; }, 2600);
+    setTimeout(() => t.remove(), 3100);
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[s]));
+  }
+
+  // --- API helpers ---
+  async function apiGet(path){
+    const res = await fetch(path, { headers: { "Accept":"application/json" }});
+    if(!res.ok) throw new Error(`GET ${path} failed: ${res.status}`);
+    return res.json();
+  }
+  async function apiPost(path, obj){
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type":"application/json", "Accept":"application/json" },
+      body: JSON.stringify(obj)
+    });
+    if(!res.ok){
+      const txt = await res.text().catch(()=> "");
+      throw new Error(`POST ${path} failed: ${res.status} ${txt}`);
+    }
+    return res.json();
+  }
+  async function apiPut(path, obj){
+    const res = await fetch(path, {
+      method: "PUT",
+      headers: { "Content-Type":"application/json", "Accept":"application/json" },
+      body: JSON.stringify(obj)
+    });
+    if(!res.ok){
+      const txt = await res.text().catch(()=> "");
+      throw new Error(`PUT ${path} failed: ${res.status} ${txt}`);
+    }
+    return res.json();
+  }
+  async function apiDelete(path){
+    const res = await fetch(path, { method: "DELETE" });
+    if(res.status === 404) return false;
+    if(!res.ok){
+      const txt = await res.text().catch(()=> "");
+      throw new Error(`DELETE ${path} failed: ${res.status} ${txt}`);
+    }
+    return true; // 204
+  }
+
+  // --- Tabs ---
+  function setTab(which){
+    const jobs = (which === "jobs");
+    el("jobsSection").classList.toggle("hidden", !jobs);
+    el("freelancersSection").classList.toggle("hidden", jobs);
+    el("tabJobs").classList.toggle("active", jobs);
+    el("tabFreelancers").classList.toggle("active", !jobs);
+  }
+  el("tabJobs").addEventListener("click", () => setTab("jobs"));
+  el("tabFreelancers").addEventListener("click", () => setTab("freelancers"));
+
+  // --- Theme toggle ---
+  el("btnTheme").addEventListener("click", () => {
+    const root = document.body;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    toast("Theme", `Switched to ${next} mode`, false);
+  });
+
+  // --- Modal ---
+  let modalState = null; // { type: "job"|"freelancer", id: number, data: object }
+  function openModal(title, hint, bodyHtml, onSave){
+    el("modalTitle").textContent = title;
+    el("modalHint").textContent = hint;
+    el("modalBody").innerHTML = bodyHtml;
+    el("modalBackdrop").classList.remove("hidden");
+    el("modalBackdrop").setAttribute("aria-hidden", "false");
+
+    el("modalSave").onclick = onSave;
+  }
+  function closeModal(){
+    el("modalBackdrop").classList.add("hidden");
+    el("modalBackdrop").setAttribute("aria-hidden", "true");
+    modalState = null;
+  }
+  el("modalClose").addEventListener("click", closeModal);
+  el("modalCancel").addEventListener("click", closeModal);
+  el("modalBackdrop").addEventListener("click", (e) => {
+    if(e.target === el("modalBackdrop")) closeModal();
+  });
+
+  function renderJobs(list){
+    const tbody = el("jobsTbody");
+    tbody.innerHTML = "";
+    if(!list.length){
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">No jobs found.</td></tr>`;
+      return;
+    }
+    for(const j of list){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${j.id ?? ""}</td>
+        <td>${escapeHtml(j.title ?? "")}</td>
+        <td>${j.budget ?? ""}</td>
+        <td style="white-space:nowrap">
+          <button class="btn small" data-action="edit-job" data-id="${j.id}">Edit</button>
+          <button class="btn small danger" data-action="del-job" data-id="${j.id}">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderFreelancers(list){
+    const tbody = el("freelancersTbody");
+    tbody.innerHTML = "";
+    if(!list.length){
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">No freelancers found.</td></tr>`;
+      return;
+    }
+    for(const f of list){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${f.id ?? ""}</td>
+        <td>${escapeHtml(f.fullName ?? "")}</td>
+        <td>${escapeHtml(f.email ?? "")}</td>
+        <td>${escapeHtml(f.skill ?? "")}</td>
+        <td>${f.hourlyRate ?? ""}</td>
+        <td style="white-space:nowrap">
+          <button class="btn small" data-action="edit-fr" data-id="${f.id}">Edit</button>
+          <button class="btn small danger" data-action="del-fr" data-id="${f.id}">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function loadJobs(){
+    const q = el("jobQ").value.trim();
+    const minBudget = el("jobMinBudget").value.trim();
+    const sort = el("jobSort").value;
+
+    const params = new URLSearchParams();
+    if(q) params.set("q", q);
+    if(minBudget) params.set("minBudget", minBudget);
+    if(sort) params.set("sort", sort);
+
+    const url = "/api/jobs" + (params.toString() ? `?${params}` : "");
+    el("btnLoadJobs").textContent = "Loading...";
+    el("btnLoadJobs").disabled = true;
+
+    try{
+      const data = await apiGet(url);
+      renderJobs(data);
+      toast("Jobs loaded", `Fetched ${data.length} record(s)`, false);
+    }catch(e){
+      toast("Error", e.message, true);
+    }finally{
+      el("btnLoadJobs").textContent = "Load";
+      el("btnLoadJobs").disabled = false;
+    }
+  }
+  el("btnLoadJobs").addEventListener("click", loadJobs);
+
+  // --- Add Job ---
+  el("btnAddJob").addEventListener("click", async () => {
+    const title = el("jobTitle").value.trim();
+    const budgetStr = el("jobBudget").value.trim();
+
+    if(!title) return toast("Validation", "Title is required.", true);
+    if(!budgetStr) return toast("Validation", "Budget is required.", true);
+
+    const budget = Number(budgetStr);
+    if(Number.isNaN(budget) || budget < 0) return toast("Validation", "Budget must be non-negative number.", true);
+
+    el("btnAddJob").textContent = "Creating...";
+    el("btnAddJob").disabled = true;
+
+    try{
+      const saved = await apiPost("/api/jobs", { title, budget });
+      toast("Job created", `id=${saved.id} saved to DB`, false);
+      el("jobTitle").value = "";
+      el("jobBudget").value = "";
+      await loadJobs();
+    }catch(e){
+      toast("Error", e.message, true);
+    }finally{
+      el("btnAddJob").textContent = "Create";
+      el("btnAddJob").disabled = false;
+    }
+  });
+
+  // Jobs table actions (edit/delete)
+  el("jobsTbody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button");
+    if(!btn) return;
+    const action = btn.dataset.action;
+    const id = Number(btn.dataset.id);
+
+    if(action === "del-job"){
+      if(!confirm(`Delete job id=${id}?`)) return;
+      try{
+        await apiDelete(`/api/jobs/${id}`);
+        toast("Deleted", `Job id=${id} removed`, false);
+        await loadJobs();
+      }catch(err){
+        toast("Error", err.message, true);
+      }
+    }
+
+    if(action === "edit-job"){
+      // open modal with fields
+      modalState = { type: "job", id };
+
+      openModal(
+              `Edit Job (id=${id})`,
+              "PUT request updates the record in database.",
+              `
+          <div class="row">
+            <div class="field">
+              <div class="label">Title</div>
+              <input class="input" id="mJobTitle" placeholder="New title" />
+            </div>
+            <div class="field">
+              <div class="label">Budget</div>
+              <input class="input" id="mJobBudget" type="number" step="1" placeholder="500" />
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="label">PUT body example</div>
+          <div class="code">{"title":"Updated","budget":600}</div>
+        `,
+              async () => {
+                const title = document.getElementById("mJobTitle").value.trim();
+                const budgetStr = document.getElementById("mJobBudget").value.trim();
+                if(!title) return toast("Validation", "Title is required.", true);
+                if(!budgetStr) return toast("Validation", "Budget is required.", true);
+
+                const budget = Number(budgetStr);
+                if(Number.isNaN(budget) || budget < 0) return toast("Validation", "Budget must be non-negative.", true);
+
+                try{
+                  const updated = await apiPut(`/api/jobs/${id}`, { title, budget });
+                  toast("Updated", `Job id=${updated.id} updated`, false);
+                  closeModal();
+                  await loadJobs();
+                }catch(err){
+                  toast("Error", err.message, true);
+                }
+              }
+      );
+    }
+  });
+
+  // --- Load Freelancers ---
+  async function loadFreelancers(){
+    const q = el("frQ").value.trim();
+    const skill = el("frSkill").value.trim();
+    const sort = el("frSort").value;
+
+    const params = new URLSearchParams();
+    if(q) params.set("q", q);
+    if(skill) params.set("skill", skill);
+    if(sort) params.set("sort", sort);
+
+    const url = "/api/freelancers" + (params.toString() ? `?${params}` : "");
+    el("btnLoadFreelancers").textContent = "Loading...";
+    el("btnLoadFreelancers").disabled = true;
+
+    try{
+      const data = await apiGet(url);
+      renderFreelancers(data);
+      toast("Freelancers loaded", `Fetched ${data.length} record(s)`, false);
+    }catch(e){
+      toast("Error", e.message, true);
+    }finally{
+      el("btnLoadFreelancers").textContent = "Load";
+      el("btnLoadFreelancers").disabled = false;
+    }
+  }
+  el("btnLoadFreelancers").addEventListener("click", loadFreelancers);
+
+  // --- Add Freelancer ---
+  el("btnAddFreelancer").addEventListener("click", async () => {
+    const fullName = el("frName").value.trim();
+    const email = el("frEmail").value.trim();
+    const skill = el("frSkillNew").value.trim();
+    const rateStr = el("frRate").value.trim();
+
+    if(!fullName) return toast("Validation", "Full name is required.", true);
+    if(!email) return toast("Validation", "Email is required.", true);
+    if(!skill) return toast("Validation", "Skill is required.", true);
+    if(!rateStr) return toast("Validation", "Hourly rate is required.", true);
+
+    const hourlyRate = Number(rateStr);
+    if(Number.isNaN(hourlyRate) || hourlyRate < 0) return toast("Validation", "Hourly rate must be non-negative.", true);
+
+    el("btnAddFreelancer").textContent = "Creating...";
+    el("btnAddFreelancer").disabled = true;
+
+    try{
+      const saved = await apiPost("/api/freelancers", { fullName, email, skill, hourlyRate });
+      toast("Freelancer created", `id=${saved.id} saved to DB`, false);
+      el("frName").value = "";
+      el("frEmail").value = "";
+      el("frSkillNew").value = "";
+      el("frRate").value = "";
+      await loadFreelancers();
+    }catch(e){
+      toast("Error", e.message, true);
+    }finally{
+      el("btnAddFreelancer").textContent = "Create";
+      el("btnAddFreelancer").disabled = false;
+    }
+  });
+
+  // Freelancers table actions
+  el("freelancersTbody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button");
+    if(!btn) return;
+    const action = btn.dataset.action;
+    const id = Number(btn.dataset.id);
+
+    if(action === "del-fr"){
+      if(!confirm(`Delete freelancer id=${id}?`)) return;
+      try{
+        await apiDelete(`/api/freelancers/${id}`);
+        toast("Deleted", `Freelancer id=${id} removed`, false);
+        await loadFreelancers();
+      }catch(err){
+        toast("Error", err.message, true);
+      }
+    }
+
+    if(action === "edit-fr"){
+      openModal(
+              `Edit Freelancer (id=${id})`,
+              "PUT request updates the record in database. (Email is not edited here.)",
+              `
+          <div class="row">
+            <div class="field">
+              <div class="label">Full name</div>
+              <input class="input" id="mFrName" placeholder="New name" />
+            </div>
+            <div class="field">
+              <div class="label">Skill</div>
+              <input class="input" id="mFrSkill" placeholder="Java" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div class="field">
+              <div class="label">Hourly rate</div>
+              <input class="input" id="mFrRate" type="number" step="1" placeholder="20" />
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="label">PUT body example</div>
+          <div class="code">{"fullName":"Updated Name","skill":"Spring","hourlyRate":25}</div>
+        `,
+              async () => {
+                const fullName = document.getElementById("mFrName").value.trim();
+                const skill = document.getElementById("mFrSkill").value.trim();
+                const rateStr = document.getElementById("mFrRate").value.trim();
+
+                if(!fullName) return toast("Validation", "Full name is required.", true);
+                if(!skill) return toast("Validation", "Skill is required.", true);
+                if(!rateStr) return toast("Validation", "Hourly rate is required.", true);
+
+                const hourlyRate = Number(rateStr);
+                if(Number.isNaN(hourlyRate) || hourlyRate < 0) return toast("Validation", "Hourly rate must be non-negative.", true);
+
+                try{
+                  const updated = await apiPut(`/api/freelancers/${id}`, { fullName, skill, hourlyRate });
+                  toast("Updated", `Freelancer id=${updated.id} updated`, false);
+                  closeModal();
+                  await loadFreelancers();
+                }catch(err){
+                  toast("Error", err.message, true);
+                }
+              }
+      );
+    }
+  });
+
+  // --- Quick test (health check) ---
+  el("btnHealth").addEventListener("click", async () => {
+    try{
+      const data = await apiGet("/api/jobs");
+      toast("Backend OK", `API works. jobs=${data.length}`, false);
+    }catch(e){
+      toast("Backend error", e.message, true);
+    }
+  });
+
+  // default
+  setTab("jobs");
+  loadJobs();
+</script>
+</body>
+</html>

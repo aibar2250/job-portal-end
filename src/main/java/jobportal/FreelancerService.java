@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class FreelancerService {
@@ -36,15 +37,28 @@ public class FreelancerService {
         }
 
         if ("rateAsc".equalsIgnoreCase(sort)) {
-            list = list.stream()
-                    .sorted(Comparator.comparingDouble(Freelancer::getHourlyRate))
-                    .toList();
+            list = list.stream().sorted(Comparator.comparingDouble(Freelancer::getHourlyRate)).toList();
         } else if ("rateDesc".equalsIgnoreCase(sort)) {
-            list = list.stream()
-                    .sorted(Comparator.comparingDouble(Freelancer::getHourlyRate).reversed())
-                    .toList();
+            list = list.stream().sorted(Comparator.comparingDouble(Freelancer::getHourlyRate).reversed()).toList();
         }
 
         return list;
     }
+
+    public boolean deleteById(Long id) {
+        if (!repo.existsById(id)) return false;
+        repo.deleteById(id);
+        return true;
+    }
+
+    public Optional<Freelancer> update(Long id, Freelancer body) {
+        return repo.findById(id).map(existing -> {
+            // email уникальный — лучше не менять (или менять осторожно)
+            if (body.getFullName() != null) existing.setFullName(body.getFullName());
+            if (body.getSkill() != null) existing.setSkill(body.getSkill());
+            existing.setHourlyRate(body.getHourlyRate());
+            return repo.save(existing);
+        });
+    }
 }
+
